@@ -13,13 +13,32 @@ class FuzzyNumber:
         return f"({self.val[0]:.1f}, {self.val[1]:.1f}, {self.val[2]:.1f})"
 
     def __add__(self, other):
+        # Operação de Soma Fuzzy
         return FuzzyNumber(*(self.val + other.val))
 
     def max_fuzzy(self, other):
+        # Operação V(max)
         return FuzzyNumber(*(np.maximum(self.val, other.val)))
     
+    def area(self):
+        # Área aproximada para cálculo do Agreement Index
+        # Assumindo base * altura / 2, onde altura é 1.0
+        return (self.val[2] - self.val[0]) * 1.0 / 2.0
+
     def ranking_score(self):
+        # Criterion 1: Centro de gravidade (Tabela 2)
         return (self.val[0] + 2 * self.val[1] + self.val[2]) / 4
+
+    def __lt__(self, other):
+        # Lógica de comparação baseada nos critérios da Tabela 2
+        if self.ranking_score() != other.ranking_score():
+            return self.ranking_score() < other.ranking_score()
+        # Criterion 2: Moda (b)
+        if self.val[1] != other.val[1]:
+            return self.val[1] < other.val[1]
+        # Criterion 3: Divergência (c - a)
+        return (self.val[2] - self.val[0]) < (other.val[2] - other.val[0])
+
 
 # --- 2. Estrutura do Problema (Inalterado) ---
 @dataclass
